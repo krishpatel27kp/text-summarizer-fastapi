@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Text Summarizer</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 40px 16px;
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 640px;
+      padding: 32px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+    }
+    .header { text-align: center; margin-bottom: 24px; }
+    .badge {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #000000;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h2 { margin: 0; color: #0f172a; font-size: 24px; }
+    .sub { margin: 6px 0 0; color: #64748b; font-size: 14px; }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+    textarea {
+      width: 100%;
+      height: 170px;
+      padding: 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #1e293b;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    textarea:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+    }
+    button {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+    }
+    .output {
+      margin-top: 24px;
+      padding: 18px;
+      background: #f8fafc;
+      border-left: 4px solid #4f46e5;
+      border-radius: 8px;
+    }
+    .output h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #4f46e5;
+    }
+    .output p { margin: 0; color: #334155; font-size: 15px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <span class="badge">T5-Small Model</span>
+      <h2>Conversation Summarizer</h2>
+    </div>
+
+    <form id="summarizeForm">
+      <label for="conversation">Input Conversation</label>
+      <textarea id="conversation" name="dialogue" placeholder="Example:&#10;Amanda: I baked cookies. Do you want some?&#10;Jerry: Sure!" required></textarea>
+      <button type="submit" id="submitBtn">Generate Summary</button>
+    </form>
+
+    <div class="output" id="outputBox" style="display: none;">
+      <h3>Summary</h3>
+      <p id="summaryText"></p>
+    </div>
+  </div>
+
+  <script>
+  const form = document.getElementById("summarizeForm");
+  const textarea = document.getElementById("conversation");
+  const submitBtn = document.getElementById("submitBtn");
+  const outputBox = document.getElementById("outputBox");
+  const summaryText = document.getElementById("summaryText");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault(); // Page reload rokne ke liye
+
+    const dialogue = textarea.value.trim();
+    if (!dialogue) return;
+
+    // Loading state
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Summarizing...";
+    outputBox.style.display = "none";
+
+    try {
+      const response = await fetch("/summarize/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dialogue: dialogue })
+      });
+
+      if (!response.ok) {
+        throw new Error("Server error: " + response.status);
+      }
+
+      const data = await response.json();
+      summaryText.textContent = data.summary;
+      outputBox.style.display = "block";
+    } catch (error) {
+      summaryText.textContent = "Error: Summary not generated.";
+      outputBox.style.display = "block";
+      console.error(error);
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Generate Summary";
+    }
+  });
+</script>
+</body>
+</html>
