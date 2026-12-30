@@ -32,3 +32,7 @@ The supplied `NoteBook/text_summarizer_fineTune_T5.ipynb` is a starting point fo
 From the repository root, with the model directory in place, run `uvicorn app:app --reload`.
 
 Open `http://127.0.0.1:8000/` for the web interface or `http://127.0.0.1:8000/docs` for interactive API documentation. The `/summarize/` endpoint accepts a JSON object with a `dialogue` field.
+
+## Saved notebook run
+
+The saved notebook samples 4,000 training and 500 validation dialogues from the SAMSum CSVs (random seed 42). After six epochs, it records training loss 0.360656 and validation loss 0.354614. These are training-time losses, not ROUGE or a held-out test score. This run was not independently reproduced here.
